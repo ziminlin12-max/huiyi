@@ -359,26 +359,25 @@
           });
           actions.append(copyButton);
         }
-        const editImages = el('a','','管理参考图　↗'); editImages.href='#manageContent';
-        editImages.addEventListener('click',event=>{event.preventDefault();window.dispatchEvent(new CustomEvent('ssai:edit-prompts',{detail:{id:entry.id}}));});
-        actions.append(editImages); copy.append(actions);
+        copy.append(actions);
         const copyStatus=el('div','prompt-copy-status');copyStatus.setAttribute('aria-live','polite');copy.append(copyStatus);
 
         const visual = el('div','prompt-entry-visual');
         const gallery = el('div','prompt-gallery');
-        (entry.media||[]).forEach(item=>{
+        (entry.media||[]).filter(item=>item.src).forEach(item=>{
           if (!item.src) return;
           const figure=el('figure','prompt-reference'),img=el('img');img.src=mediaResolver(item.src);img.alt=item.alt||item.caption||entry.title;img.loading='lazy';
           figure.append(img,el('figcaption','',item.caption||item.alt||'效果参考'));gallery.append(figure);
         });
-        const placeholderNames = entry.placeholders && entry.placeholders.length ? entry.placeholders : ['添加自己的效果参考图'];
-        if (placeholderNames.length === 1 && gallery.children.length === 1) placeholderNames.push('再放一张对照参考图');
-        if (placeholderNames.length === 1 && gallery.children.length === 0) placeholderNames.push('可以继续添加参考图');
-        placeholderNames.forEach(label=>{const slot=el('div','prompt-reference upload-slot');slot.append(el('div','',''));slot.firstChild.append(el('span','','✦'),el('strong','',label));gallery.append(slot);});
-        if (!gallery.children.length) { const slot=el('div','prompt-reference upload-slot');slot.append(el('span','','✦'),el('strong','','添加效果参考图'));gallery.append(slot); }
         if (gallery.children.length === 1) gallery.classList.add('single');
-        visual.append(gallery,el('div','prompt-entry-visual-note','Word 参考图已放入　·　虚线框预留给你的效果图'));
-        card.append(copy,visual); block.append(card);
+        if (gallery.children.length) {
+          visual.append(gallery);
+          card.append(copy,visual);
+        } else {
+          card.classList.add('no-reference-media');
+          card.append(copy);
+        }
+        block.append(card);
       });
       promptPageContent.append(block);
     });
@@ -611,16 +610,21 @@
     const root = document.querySelector('#lessonContent');
     root.replaceChildren();
     const typeIndex = lessons.filter(item => item.type === lesson.type).findIndex(item => item.id === lesson.id);
-    root.appendChild(el('div', 'lesson-kicker', (lesson.type === 'image' ? 'IMAGE GUIDE' : 'VIDEO GUIDE') + '　/　' + String(typeIndex + 1).padStart(2, '0')));
+    const layout = el('div', 'lesson-layout');
+    const visual = el('aside', 'lesson-visual');
+    const details = el('div', 'lesson-details');
+    layout.append(visual, details);
+    root.appendChild(layout);
+    details.appendChild(el('div', 'lesson-kicker', (lesson.type === 'image' ? 'IMAGE GUIDE' : 'VIDEO GUIDE') + '　/　' + String(typeIndex + 1).padStart(2, '0')));
     const title = el('h2', 'lesson-title', lesson.title);
     title.id = 'lessonTitle';
-    root.appendChild(title);
-    root.appendChild(el('p', 'lesson-desc', lesson.desc));
+    details.appendChild(title);
+    details.appendChild(el('p', 'lesson-desc', lesson.desc));
     const edit = button('edit-current-lesson', '编辑本篇', () => {
       window.dispatchEvent(new CustomEvent('ssai:edit', { detail: { id: lesson.id } }));
     });
     edit.id = 'editCurrentLesson';
-    root.appendChild(edit);
+    details.appendChild(edit);
 
     const promptSection = el('section', 'prompt-first');
     const pre = el('pre', 'prompt-box', lesson.prompt);
@@ -636,7 +640,8 @@
       }
     });
     promptSection.append(el('h3', 'prompt-label', '可复制的提示词模板'), pre, copy);
-    root.append(promptSection, createGallery(lesson));
+    details.append(promptSection);
+    visual.append(createGallery(lesson));
     const columns = el('div', 'modal-cols');
     function listBlock(heading, items, ordered = false) {
       const section = el('section', 'modal-block');
@@ -646,13 +651,13 @@
       return section;
     }
     columns.append(listBlock('开始前准备', lesson.prep), listBlock('按顺序操作 · ' + lesson.steps.length + ' 步', lesson.steps, true));
-    root.append(columns, listBlock('注意事项与常见错误', lesson.notes), listBlock('完成后检查', lesson.checks), el('p', 'exercise', '动手练习：' + lesson.exercise));
+    details.append(columns, listBlock('注意事项与常见错误', lesson.notes), listBlock('完成后检查', lesson.checks), el('p', 'exercise', '动手练习：' + lesson.exercise));
     if (lesson.supplement) {
       const supplement = el('section', 'lesson-source');
       const body = el('div', 'source-body');
       body.innerHTML = sanitizeHTML(lesson.supplement);
       supplement.append(el('h3', '', '实战讲解与案例'), body);
-      root.appendChild(supplement);
+      details.appendChild(supplement);
     }
     const pager = el('nav', 'lesson-pager');
     pager.setAttribute('aria-label', '教程翻页');
@@ -661,7 +666,7 @@
     const next = button('', '下一篇 →', () => openLesson(index + 1));
     next.disabled = index === lessons.length - 1;
     pager.append(previous, el('span', '', String(index + 1).padStart(2, '0') + ' / ' + String(lessons.length).padStart(2, '0') + '　' + lesson.label), next);
-    root.appendChild(pager);
+    details.appendChild(pager);
     // Shared reference material belongs to its stable tutorial, even after reordering.
     if (lesson.id === 'image-reverse' && content.sharedGuides.length) {
       const shared = el('section', 'lesson-source');
@@ -673,7 +678,7 @@
         details.append(el('summary', '', guide.title), body);
         shared.appendChild(details);
       });
-      root.appendChild(shared);
+      details.appendChild(shared);
     }
     lessonDialog.style.setProperty('--lesson-tone', '#aab59b');
     if (!lessonDialog.open) lessonDialog.showModal();
