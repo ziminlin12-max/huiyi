@@ -1,76 +1,60 @@
-# SS-Ai 基础问答
+# 会议 · SS-Ai 基础问答
 
-这是可部署到 GitHub Pages 的静态网站。部署完成后，访问者打开 GitHub 提供的网址即可阅读教程，无需让你的电脑保持开机。
+这是放在 GitHub Pages 上的静态网站。发布后，即使你的电脑关机，其他人仍可通过网址访问。
 
-## 修改和保存
+## 编辑与发布内容
 
-1. 打开页面右上角的“内容管理”，选择教程即可修改文字、上传图片或视频、调整顺序。
-2. 保存草稿后，内容保存在当前浏览器中。同一台电脑的其他浏览器、其他设备和网站访客不会自动获得这份草稿。清理浏览器站点数据前，先导出发布包。
-3. 点击“导出发布包”，下载 ZIP。发布包包含当前文字、所有已引用的媒体以及网站运行文件。导出遇到缺失文件会提示错误，请补齐文件后重试。
-4. 解压 ZIP，把解压后的全部文件更新到 GitHub 仓库，再等待部署完成。访问者就能看到这次修改。
+1. 打开网站右上角的“内容管理”，可修改教程和首页文案、上传图片与视频、调整教程和媒体顺序。
+2. “保存草稿”把文字和上传媒体保存到当前浏览器。每位访客只能编辑自己的本机草稿，访客之间不会同步。修改还没有公开。
+3. 选择“导出发布包”下载完整 ZIP，包含网站文件、当前文字以及所有被引用的图片和视频。请保留此 ZIP 作为文字和媒体备份。
+4. 将 ZIP 内容解压并覆盖 GitHub 仓库根目录的对应文件，再提交到 `main`。GitHub Pages 会自动更新，更新完成后所有访客都能看到发布内容。
 
-`content.js` 是网站发布的内容，`content.json` 是同一份文字内容备份，媒体单独保存在 `media/` 中。保留完整 ZIP 可同时备份文字和媒体。浏览器草稿和公开页面的更新是两个步骤。
+在另一台设备打开已部署的网址，会读取当前发布的完整内容，也可从发布版本继续编辑。未导出并提交的草稿不会跨设备同步。`content.json` 是文字备份，不包含媒体，请保留完整 ZIP。
 
-在另一台设备打开已经部署的网址，会读取网站完整的已发布文字和媒体，也可以从这份已发布内容继续编辑；当前设备尚未导出并部署的草稿不会跨设备同步。`content.json` 是文字备份，不包含媒体，请保留整份 ZIP。
+## GitHub Pages 设置
 
-## 首次部署到 GitHub Pages
+本网站仓库：[ziminlin12-max/huiyi](https://github.com/ziminlin12-max/huiyi)。设置 Pages：仓库 **Settings → Pages → Build and deployment → Source** 选择 **Deploy from a branch**，分支选择 **main**，目录选择 **/(root)**，再保存。
 
-1. 在 GitHub 新建一个仓库，例如 `ss-ai-guide`。免费账号通常需要公开仓库才能使用 Pages；公开仓库中的文件也可以被其他人查看。
-2. 将本文件所在目录的全部文件提交到仓库根目录，包含 `.github/workflows/pages.yml` 和 `.nojekyll`。不要再在外面套一层 `site/` 目录。
-3. 打开仓库的 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
-4. 打开 **Actions**，等待 **Deploy SS-Ai to GitHub Pages** 完成。也可以点击此工作流的 **Run workflow** 手动运行。
-5. 部署后，在 **Settings → Pages** 或工作流的部署记录中打开实际网址。通常是 `https://你的用户名.github.io/ss-ai-guide/`。
+本站文件必须放在仓库根目录，不能额外包在 `site/` 子目录中。`index.html` 是首页。部署网址为：<https://ziminlin12-max.github.io/huiyi/>。
 
-GitHub Pages 只负责托管已提交的静态文件。内容管理用于编辑浏览器草稿，发布包用于把这些改动带到仓库。本站不会在网页里要求或保存 GitHub Token。
+## 后续更新
 
-## 大视频请用 Git 提交
+GitHub 网页上传单个文件限 **25 MiB**。本站已有视频有一个超过此限制，完整发布包约 59 MB。更新时建议使用 GitHub Desktop 或 Git，不要漏传视频。
 
-GitHub 网页上传单个文件限制为 **25 MiB**。本站现有视频中有超过这一限制的文件，整包约 59 MB；建议使用 GitHub Desktop 或 Git 命令提交完整目录。不要仅靠网页上传而漏掉视频。
-
-安装 Git 后，在解压后的站点目录打开终端。下面命令中的用户名和仓库名需换成你自己的；身份验证使用 Git 的正常登录流程，不要把 Token 写入命令或文件。
+安装 Git 后，首次把发布包提交到已有仓库：
 
 ```powershell
-git init
+git clone https://github.com/ziminlin12-max/huiyi.git
+cd huiyi
+# 把解压后的发布包文件复制到当前目录并覆盖同名文件，保留 .git 目录。
 git add .
-git commit -m "Publish SS-Ai guide"
-git branch -M main
-git remote add origin https://github.com/你的用户名/ss-ai-guide.git
-git push -u origin main
-```
-
-以上首次提交适用于空仓库。更新已有仓库时，先克隆仓库，再把最新发布包的文件覆盖进去：
-
-```powershell
-git clone https://github.com/你的用户名/ss-ai-guide.git
-cd ss-ai-guide
-# 在文件管理器中，把解压后的发布包全部文件复制到这里，并保留 .git 目录。
-git add .
-git commit -m "Update guide content"
+git commit -m "Update SS-Ai guide"
 git push
 ```
 
-GitHub 普通 Git 仓库的单个文件上限为 100 MiB；如果以后上传更大的视频，先压缩到上限以内。此工作流不依赖 Git LFS。仓库提交成功后，Actions 会自动重新部署；Actions 不会绕过仓库自身的文件大小限制。
+GitHub 的 HTTPS 登录由 Git Credential Manager 处理。不要把 Token 写入命令或文件。仓库是公开的：网站和仓库文件任何人都可查看。修改发布内容需要此仓库的写入权限。
+
+GitHub Pages 只托管已提交的静态文件。内容管理不要求或保存 GitHub Token，也不会直接修改线上页面；只有将发布包文件提交到仓库，访客才能看到更新。
 
 ## 本地预览
 
-请通过 HTTP 地址打开网站，避免直接双击 `index.html` 导致浏览器阻止导出时读取文件。电脑已安装 Python 时，可在站点目录运行：
+请通过 HTTP 访问站点，避免直接双击 `index.html` 导致浏览器阻止读取媒体。电脑安装 Python 后，在站点目录运行：
 
 ```powershell
 python -m http.server 8095
 ```
 
-然后访问 `http://localhost:8095/`。局域网预览需要本机服务持续运行，部署后的 GitHub Pages 网址则独立运行。
+然后访问 `http://localhost:8095/`。本地预览需要电脑和服务保持运行；GitHub Pages 网址独立运行。
 
 ## 文件结构
 
 ```text
-index.html                  页面与现有配色、宽版教程弹窗
-content.js                  发布内容
-content.json                导出包中的文字备份
-app.js                      课程展示交互
-editor.js / editor.css      内容管理与浏览器草稿
-publisher.js                完整发布包导出，无 CDN 依赖
-media/                      教程图片与视频
-.nojekyll                   禁用 Jekyll 处理
-.github/workflows/pages.yml 自动部署工作流
+index.html             页面、现有配色与宽版教程弹窗
+content.js             发布内容
+content.json           导出包中的文字备份
+app.js                 课程展示交互
+editor.js / editor.css 内容管理与浏览器草稿
+publisher.js           完整发布包导出，无 CDN 依赖
+media/                 教程图片与视频
+.nojekyll              保留静态资源路径
 ```

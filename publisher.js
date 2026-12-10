@@ -6,43 +6,6 @@
     'index.html', 'app.js', 'editor.js', 'editor.css', 'publisher.js',
     'README.md'
   ];
-  // Pages intentionally excludes .github from its deployed artifact. Keep the
-  // workflow here so export works again from the public Pages address.
-  const PAGES_WORKFLOW = `name: Deploy SS-Ai to GitHub Pages
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
-`;
   const UTF8 = new TextEncoder();
   const CRC_TABLE = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -166,7 +129,6 @@ jobs:
     const entries = [];
     for (const path of FIXED_FILES) entries.push([path, await readSiteFile(path)]);
     entries.push(['.nojekyll', new Blob([])]);
-    entries.push(['.github/workflows/pages.yml', new Blob([PAGES_WORKFLOW], { type: 'text/yaml;charset=utf-8' })]);
     const json = JSON.stringify(content, null, 2);
     entries.push(['content.js', new Blob(['window.SSAI_CONTENT = ', json.replace(/</g, '\\u003c'), ';\n'], { type: 'text/javascript;charset=utf-8' })]);
     entries.push(['content.json', new Blob([json, '\n'], { type: 'application/json;charset=utf-8' })]);
