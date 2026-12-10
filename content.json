@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "site": {
     "title": "SS-Ai基础问答",
-    "description": "SS-Ai提示词总览：图片反推、平台广告、商品图、买家秀与视频脚本参考。",
+    "description": "SS-Ai基础问答：从图片反推、广告素材到视频脚本的可实践教程与思维地图。",
     "brandName": "SS-Ai",
     "brandSubtitle": "基础问答",
     "heroTitle": "从灵感开始，\n把创作变得",
@@ -11,8 +11,8 @@
     "heroNote": "IMAGE MAKING　·　VIDEO STORYTELLING　·　PRACTICAL PROMPTS",
     "mapTitle": "先找到问题，再沿着连线深入",
     "mapDescription": "点击任意节点，打开完整教程",
-    "libraryTitle": "提示词总览",
-    "libraryDescription": "六组纵向专题 · Word 效果参考图 · 一键展开与复制",
+    "libraryTitle": "从一篇实用教程开始",
+    "libraryDescription": "六张主题卡片 · 悬停预览 · 点击进入沉浸式教程",
     "learningTitle": "先从第一张图开始，慢慢走到完整视频。",
     "learningDescription": "推荐路径：图片反推 → 广告视觉 → 生活场景 → 视频钩子 → 脚本 → 视频拆解。",
     "faqTitle": "常见问题",
@@ -425,6 +425,9 @@
             "source": "表格 A2",
             "summary": "先拆解主体、构图、姿势、光线和材质，再将主体替换为产品，保留场景的表达方式。",
             "prompt": "请分析我上传的场景参考图，并按以下七项描述：主体、主体在画面中的位置与比例、场景、动作与姿态、光线方向及软硬、色彩、材质与整体影像质感。描述动作时，请具体说明头部朝向、视线、身体重心、四肢姿势和手部动作。\n然后根据分析结果，写一段可直接用于 AI 生图的完整提示词：将参考图中的主体替换为我上传的产品；产品结构、颜色、图案和细节以产品参考图为准；保留场景参考图中的光线、构图、模特动作、画面风格与质感，尤其让模特姿势尽可能贴近参考图。画面比例为 [比例]，主体位于 [位置]，在 [区域] 留出干净空间。\n提示词应明确产品展示方式、主体比例、动作、光线、色彩、背景、材质表现和画面质感，并说明不得改变产品设计或遮挡关键细节。请先给出七项参考图分析，再给出一段完整提示词\n模特换成美国白人女",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/08-black-top-scene.jpg",
@@ -446,8 +449,7 @@
                 "alt": "生活方式穿搭参考",
                 "caption": "生活方式穿搭参考"
               }
-            ],
-            "note": ""
+            ]
           }
         ]
       },
@@ -465,14 +467,16 @@
             "source": "表格 A3",
             "summary": "9:16 竖屏、生活化场景、醒目英文信息和短视频带货质感。",
             "prompt": "参考图片里的产品，生成 TikTok 信息流广告产品图的绘图提示词。主提示词英文，包含产品、画面英文文字和生活化吸睛场景、干净明亮商业光影、9:16竖屏、短视频带货质感，产品清晰突出。附带对应的负面提示词，排除水印、模糊、畸形、暗沉杂乱。只输出主提示词、负面提示词，不要额外说明。\n\n送礼自用。圣诞节主题。文字信息：9.99美刀，黑五限时促销",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/04-tiktok-sweater-ad.png",
                 "alt": "TikTok 圣诞信息流广告",
                 "caption": "TikTok 圣诞信息流广告"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "facebook-feed-ad",
@@ -481,14 +485,16 @@
             "source": "表格 A5",
             "summary": "1:1 或 4:5 写实商业静物，柔和低对比色调，广告排版更从容。",
             "prompt": "根据参考产品图，生成Facebook信息流广告专用绘图提示词，区别于TikTok爆款短视频风格。优先1:1 / 4:5画幅，写实商业静物摄影，柔和低对比高级色调，广告英文文字排版均衡，质感稳重精致，不使用夸张浓烈网红滤镜。输出英文主提示词+负面提示词，排除水印、模糊、畸变、刺眼高饱和色彩，不要额外说明。\n\n送礼自用。圣诞节主题。文字信",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/05-facebook-sweater-ad.png",
                 "alt": "Facebook 信息流广告",
                 "caption": "Facebook 信息流广告"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "facebook-review-ad",
@@ -497,14 +503,16 @@
             "source": "表格 A6",
             "summary": "把用户评论作为信息层级的一部分，不出现平台界面、图标或 Logo。",
             "prompt": "请帮我生成一张带用户评论的，适合在Facebook平台展示的产品广告图。不要出现Facebook的界面或者图标logo。",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-11de1b82-9351-4f67-8933-86ca35ade61a.png",
                 "alt": "用户评论式广告排版",
                 "caption": "用户评论式广告排版"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "facebook-outfit-sale",
@@ -513,14 +521,16 @@
             "source": "表格 A7",
             "summary": "单幅穿搭平铺，面向美国用户；每张图只呈现一个促销信息。",
             "prompt": "请帮我生成穿搭搭配的风格，一张平铺图，不要宫格图，风格需要适合Facebook平台，适合美国用户，需要带上图片对应的主题或元素英文表达，需要添加一些促销信息，比如：$24.99/Pcs  或者20%OFF等等（一张图只显示一个促销信息）",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-42943386-1c54-438c-8c92-78bea3b9b5e2.png",
                 "alt": "Facebook 穿搭促销图",
                 "caption": "Facebook 穿搭促销图"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "facebook-lifestyle",
@@ -529,14 +539,16 @@
             "source": "表格 A8",
             "summary": "用简洁生活场景和真实人物展示产品，保持服装与人物比例自然。",
             "prompt": "请帮我生成适合Facebook平台的广告图片，一张大图，不要宫格图，风格需要适合Facebook平台，适合美国用户，需要适合服装款式或风格的表达，需要真实人物和场景，场景不要太多元素，简单一些的场景。注意服装和人物的比例符合正常比例",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-ec4976c4-5bd8-4424-854f-be076063b5c5.png",
                 "alt": "真实人物产品广告",
                 "caption": "真实人物产品广告"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "facebook-product-ad",
@@ -545,14 +557,16 @@
             "source": "表格 A9",
             "summary": "作为通用广告底稿，再补充产品事实、受众与投放目标。",
             "prompt": "请帮我生成一张适合在Facebook平台展示的产品广告图",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-0dc10292-a242-4aa7-93b1-fec5423f331a.png",
                 "alt": "产品广告视觉样例",
                 "caption": "产品广告视觉样例"
               }
-            ],
-            "note": ""
+            ]
           }
         ]
       },
@@ -570,14 +584,16 @@
             "source": "表格 A4",
             "summary": "从商品本身出发，组合少量协调配饰，形成适合欧美独立站的平铺陈列。",
             "prompt": "请帮我生成穿搭搭配的风格，一张平铺图，适合欧美独立站",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-55c9cb80-d037-4681-be71-ee080f328b1c.png",
                 "alt": "独立站平铺搭配图",
                 "caption": "独立站平铺搭配图"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "pdp-detail-grid",
@@ -586,14 +602,16 @@
             "source": "表格 A10",
             "summary": "锁定版型、颜色、图案和结构，挑选四个真实细节分格展示。",
             "prompt": "严格参考输入的产品主图，自动识别服装品类、性别属性、版型、长度、结构、颜色、图案、面料与细节。不得改款，不得改颜色，不得改变印花位置，不得新增装饰、拼接、层次、配件或结构。用于电商 PDP 商品副图，强调商品本身，商业摄影质感，清晰真实，构图干净，背景为高级影棚风格，适合与主图一起展示。基于输入的产品主图，生成一张电商 PDP 细节四宫格副图。自动识别该服装最重要的 4 个产品细节，并分别清晰展示，每一格只强调一个重点。优先从以下信息中自动选择最有价值的内容：面料纹理、领口或门襟结构、袖口或肩线、腰部或收褶设计、口袋、拉链、纽扣、刺绣、印花、裙摆、裤脚、开衩、后背结构、车线工艺。四宫格风格统一，影棚布光一致，背景干净，商业摄影质感，细节锐利清晰，真实可读，适合作为商品详情页细节展示图。",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/prompt-word-12.png",
                 "alt": "PDP 服装细节参考图",
                 "caption": "PDP 服装细节参考图"
               }
-            ],
-            "note": ""
+            ]
           },
           {
             "id": "pdp-flatlay",
@@ -602,14 +620,16 @@
             "source": "表格 A11",
             "summary": "保留服装原样，以俯拍平铺方式搭配少量配件，形成干净的商品详情副图。",
             "prompt": "严格参考输入的产品主图，自动识别服装品类、性别属性、版型、长度、结构、颜色、图案、面料与细节。不得改款，不得改颜色，不得改变印花位置，不得在服装本体上新增装饰、拼接、层次、配件或结构。用于电商 PDP 商品副图，强调商品本身，商业摄影质感，清晰真实，构图干净，背景为高级影棚风格，适合与主图一起展示。\n\n基于输入的产品主图，生成一张电商 PDP 平铺穿搭副图。以该服装为主体进行高级商业化 flat lay 陈列，自动识别适合的搭配方向，加入少量协调的配饰作为辅助，例如一双鞋子（两只）、一只包袋、一顶帽子、一副眼镜、一条腰带、一件首饰等，但服装本体必须始终是视觉中心，搭配配饰独立摆放在服装周围。鞋子不得超过两只，且必须为同一双、款式与外观一致的左右脚鞋。\n\n无论原图采用何种展示方式，均将服装重新呈现为脱离人体、人台及外部支撑物、自然摊平在水平桌面上的状态。镜头90°垂直俯拍，服装正面朝上、完整展开、不折叠，衣身及袖子的前后布层自然贴合。不保留人体或人台撑起的胸部隆起、肩袖空腔、腰腹曲面及塑形阴影；保留面料本身的厚度和原有结构细节，呈现真实服装平整摆放在桌面上的拍摄效果。\n\n完整保留服装原本的款式、衣长、袖长、颜色、图案、面料和结构。背景为干净高级的影棚平铺背景，构图整洁、有层次、不拥挤，呈现适合商品详情页展示的穿搭建议与产品完整信息。\n\nTrue flat lay photography, 90-degree overhead view. Re-create the garment naturally laid flat on a horizontal tabletop, regardless of the reference display method. Front and back fabric layers resting together, sleeves lying flat. No mannequin-shaped volume, no raised bust, no inflated torso or sleeves, no body-contouring shadows. Preserve natural fabric thickness and original construction details. Keep the original garment design, style, cut, garment length, sleeve length, colors, fabric texture, and print placement unchanged. Do not add decorations, patchwork, panels, layers, attached accessories, or structural elements to the garment. Place styling accessories separately beside the garment.",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/prompt-word-13.png",
                 "alt": "PDP 平铺搭配参考图",
                 "caption": "PDP 平铺搭配参考图"
               }
-            ],
-            "note": ""
+            ]
           }
         ]
       },
@@ -627,12 +647,10 @@
             "source": "表格 A12",
             "summary": "原表将本条标注为内部执行规则。这里保留作创作参考：产品事实优先，生活光线、自然肤质和真实物理关系要一致。",
             "prompt": "规则（内部执行，不输出）\n1. 用产品替换模板原主体；产品细节严格照产品图，不改、不美化、不臆造；保留模板的光线方向、构图、姿势、风格质感，姿势尽量贴近；产品突出，关键细节不遮挡。\n2. 买家秀化：轻微构图不完美、姿态自然随性、背景生活化、日常光（轻微曝光偏差／噪点／自然阴影）、真实肤质与织物褶皱、低饱和写实、手机直出感。有 {{TEXT}} 则排版自然、拼写正确、不遮产品。\n3. 四项硬约束（不可妥协）：\n• 无电影光感：只用自然日光／窗光／室内日常光，禁舞台聚光与戏剧轮廓光。\n• 零磨皮：保留毛孔、细纹、肤色不均，禁磨皮／美颜／塑料皮。\n• 无穿模：衣服贴身不嵌入，手指不穿物，物品不互穿，纽扣拉链位置合理。\n• 物理规则：重力、透视、接触阴影、遮挡、材质形变正确，无漂浮／反重力／影子错位。\n输出（严格执行）\n只输出两段，无中文说明、无分析：\n• 单段落英文主提示词，须含：产品展示方式、主体比例、动作、光线、色彩、背景、材质、质感、画幅比例、主体位置、留白；含\"不改产品设计／颜色／图案／细节、不遮关键细节、文字拼写正确\"；含四项硬约束英文表达（natural everyday lighting only, no cinematic or dramatic light；unretouched real skin with visible pores, no smoothing or airbrushing；no clipping or interpenetration, garment fits body correctly and props do not pass through each other；all objects obey real-world physics including gravity, correct perspective, natural contact shadows and proper occlusion）；含风格锚点（authentic buyer photo / UGC / smartphone snapshot / real-life setting / natural imperfect composition）。\n• 英文负面提示词（逗号分隔）：watermark, logo, signature, blurry, low resolution, distortion, deformation, extra limbs, bad anatomy, oversaturated harsh colors, heavy filter, over-retouched skin, plastic CGI look, cluttered background, gibberish text, misspelled words, cropped product, hidden key details, cinematic lighting, dramatic lighting, film noir, movie still, teal orange grading, studio spotlight, harsh rim light, skin smoothing, airbrushed skin, beauty filter, smooth plastic skin, clipping, interpenetration, garment clipping through body, object penetration, fingers through objects, floating objects, gravity-defying, impossible physics, wrong perspective, disconnected shadows, misplaced reflections\nMAIN PROMPT:\n<一段完整英文主提示词，要素、四项硬约束、风格锚点齐全>\nNEGATIVE PROMPT:\n<英文负面提示词，逗号分隔>",
+            "note": "原表标注“内部执行，不输出”。可作为生成前的检查清单，不必整段粘贴到面向模型的主提示词。",
+            "steps": [],
+            "placeholders": [],
             "media": [
-              {
-                "src": "media/10-red-sweater-product.png",
-                "alt": "产品与服装细节",
-                "caption": "产品与服装细节"
-              },
               {
                 "src": "media/upload-91ae9d5f-3a37-4f1d-bef6-2be2f2402a34.png",
                 "alt": "买家秀室内试穿",
@@ -643,8 +661,7 @@
                 "alt": "买家秀穿搭展示",
                 "caption": "买家秀穿搭展示"
               }
-            ],
-            "note": "原表标注“内部执行，不输出”。可作为生成前的检查清单，不必整段粘贴到面向模型的主提示词。"
+            ]
           },
           {
             "id": "ugc-phone-photo",
@@ -653,6 +670,9 @@
             "source": "表格 A13",
             "summary": "居家试穿、轻微随手构图、自然光和手机直出质感；保留真实产品细节。",
             "prompt": "根据我上传的服装图片，生成一张具有浓厚 UGC 风格的手机买家秀。拍摄情境是普通顾客收到衣服后在家试穿，为了看看上身效果，随手拍一张发到购物评价区。人物肩膀和手臂放松，表情自然，构图可以略微偏向一侧。\n画面呈现低像素手机拍摄质感，像用 iPhone 7、iPhone 8 或 iPhone XR 的默认相机随手拍摄，再缩小尺寸并上传到购物评价区的小图。照片边缘略软，细小纹理略有损失，暗处有少量数码噪点，墙面等大面积纯色区域可带一点轻微的 JPEG 压缩痕迹。使用房间原有的窗光或室内灯，保留自然的明暗落差，背景陈设仍能辨认。\n上传图片用于还原目标服装。衣服处于对焦范围，准确保留参考图可见的颜色、版型、面料、领口、肩线、袖型、印花、原有文字和配件。印花的位置和比例保持一致，衣服随体型和动作自然垂坠、起褶。低清感主要体现在背景和细小纹理上，服装的主色、轮廓和图案仍清楚可辨。\n每次生成时，从全身、七分身、半身中等概率抽取一种，按抽中的取景设置相机距离和画面下沿。\n● 全身从头顶拍到脚底，展示完整穿搭，脚下留少量空间。\n● 七分身从头顶拍到膝下，画面下沿直接裁在膝下，人物和服装占据画面主要区域。\n● 半身靠近人物，从头顶拍到腰部或胯部，画面下沿直接裁在腰胯附近，重点呈现领口、肩线、袖子、胸前图案和上身效果。\n长裙、长外套等长款服装按抽中的取景拍摄。选中七分身或半身时，超出取景的衣摆自然延伸到画面外。\n独立从客厅、浴室、衣帽间、卧室中随机抽一个房间。背景是符合美国普通人日常居住习惯的家庭住宅，装修简约实用，房间略微凌乱，有明显的生活痕迹。墙色、家具、地板和布局可以变化，横向百叶窗、布艺沙发、墙边踢脚线和普通地毯都可以自然入画。按房间露出一两处正在使用的细节，比如客厅扶手上随手搭着的毯子、浴室里挂歪的毛巾、衣帽间挂在不同衣架上的日常衣服，或卧室没抚平的床单和床边充电线。物品的位置符合日常使用，取景越近，露出的房间范围越小。\n人物为欧美成年女性。年龄从 20 多岁、30 多岁、40 多岁、50 多岁、60 岁左右中随机抽选，身材从娇小、修长、中等、曲线明显、丰满中随机抽选。脸型、发色和发型自然变化，保留真实的身体比例。\n皮肤保留自然纹理和轻微的肤色不均。每次根据人物和光线自然呈现一两处日常细节，比如鼻翼轻微泛红、零星雀斑、浅痘印、眼下淡淡的阴影，或笑起来时眼角的细纹。近拍时能隐约看见毛孔和皮肤纹理，远拍时这些细节随手机画质自然变淡。\n以素颜或极淡的日常妆为主。眉毛保留自然眉形和毛流，嘴唇接近本色，可以只有一点润唇膏。头发可以自然披着、随手扎起或用发夹夹住，发际或耳边有几缕碎发。表情放松，可以是平常的神情，也可以带一点随意的笑。\n从对镜自拍、家人朋友用手机随手拍中随机抽选一种。对镜自拍时，根据取景选择尺寸和位置合适的镜子。镜形可为长方形、圆角长方形、拱顶、椭圆形或圆形，镜框从细黑框、浅木框、深木框、白框、金属框、蓝绿色框、无框中随机抽选。全身用能照到脚的镜子，半身可以只带到部分镜面，也可用浴室洗手台镜。手机举在脸侧，露出服装主要细节，镜中倒影和透视符合实际。家人朋友拍摄时，采用自然的手机手持视角，人物可以居中或稍偏一侧。\n动作从自然站立、重心落在一条腿上、一脚往前半步、身体轻微侧转、空手轻搭腰侧、低头看一眼衣服中随机抽一个，按取景呈现相应的身体部位。拍摄角度根据取景选平视、轻微俯拍或胸口高度。\n拍到脚部时，按房间搭配鞋袜。卧室可赤脚或穿普通袜子，客厅可赤脚、穿袜子或居家拖鞋，衣帽间按试穿需要搭配。浴室选择干燥区域拍摄，脚部入画时可赤脚或穿浴室拖鞋。\n只输出一张 3:4 竖版完整照片，照片铺满画面，只有一位人物、一个房间和一种取景。无拼图、四宫格、分屏、编号或后加文字。",
+            "note": "",
+            "steps": [],
+            "placeholders": [],
             "media": [
               {
                 "src": "media/upload-7e252ad8-9fc2-4d4a-8ecc-8aecb9cba3d8.png",
@@ -660,17 +680,11 @@
                 "caption": "粉色衬衫手机买家秀"
               },
               {
-                "src": "media/upload-0db5fa62-3683-4fb9-91ba-cd746d51d9f6.png",
-                "alt": "圣诞毛衣试穿参考",
-                "caption": "圣诞毛衣试穿参考"
-              },
-              {
-                "src": "media/upload-236bc57a-1ccb-46ed-a9c5-28855b417b1e.png",
-                "alt": "自然居家买家秀",
-                "caption": "自然居家买家秀"
+                "src": "media/prompt-upload-2a5a94d2-e085-49d6-8416-cacb044b00b6.png",
+                "alt": "assistant-46805-1796900254994.png",
+                "caption": "assistant-46805-1796900254994"
               }
-            ],
-            "note": ""
+            ]
           }
         ]
       },
@@ -688,18 +702,18 @@
             "source": "Word 开会资料",
             "summary": "用三个短步骤建立视频参考库：找案例、拆钩子、换产品复刻。",
             "prompt": "",
-            "media": [],
+            "note": "下面的参考图位置可后续用于放置开场截图、分镜或成片对照。",
             "steps": [
               "找爆款：在 FB、TikTok 搜同类产品，收藏高互动视频。",
               "拆钩子：看开头 3 秒怎么抓人、展示什么痛点，怎样转折或证明效果。",
               "换产品复刻：保留节奏和结构，换成自己的产品、场景和表达，做出原创版本。"
             ],
-            "note": "下面的参考图位置可后续用于放置开场截图、分镜或成片对照。",
             "placeholders": [
               "开场 3 秒参考图",
               "钩子与转折拆解图",
               "原创复刻对照图"
-            ]
+            ],
+            "media": []
           }
         ]
       },
@@ -717,8 +731,10 @@
             "source": "表格 A14 + Word 开会资料",
             "summary": "变量包含时长、口播、产品图和卖点；结构为钩子—痛点—产品解决—行动号召。",
             "prompt": "输入\n• {{DURATION}}：视频秒数（如 5 / 10 / 15 / 30）\n• {{VOICEOVER}}：是否口播（yes / no）\n• {{PRODUCT_IMAGE}}：产品图，产品结构／颜色／图案／细节为唯一事实来源\n• {{SELLING_POINTS}}：可选，卖点、价格、促销语\n规则（内部执行，不输出）\n1. 分镜节奏：开头 1–2 秒钩子吸睛，中段产品特写＋卖点展示，结尾转化引导（价格／促销／行动号召）。5 秒用 2–3 镜，30 秒用 6–8 镜，秒数越短镜头越少。\n2. 产品忠实：外观、颜色、图案、细节严格按产品图，不改、不美化、不臆造；关键细节清晰不遮挡，产品全程是主角。\n3. 画面真实：模特必须是美国白人或黑人；日常自然光、无电影打光、无磨皮、无穿模、物品符合物理规则。\n4. 字幕精简有力、卖点前置；口播必须是英文，口播＝no 时不写口播，靠字幕＋音效叙事。\n5. 竖屏 9:16，适配信息流，节奏快，前 1 秒抓眼球。\n输出（严格执行）\n只输出脚本，无中文说明、无分析。结构如下：\n【视频概况】时长 ｜ 画幅 ｜ 风格 ｜ 口播：有／无\n【分镜脚本】\n镜1（0–Xs）\n• 画面：主体、动作、场景、运镜\n• 字幕：\n• 口播：（英文；无口播则填\"无\"）\n• 音效：\n镜2（X–Xs）……按镜次递增\n【画面约束】一行英文关键词：产品细节严格照产品图、关键细节不遮挡、日常自然光、无电影光感、无磨皮、无穿模、遵循真实物理、竖屏 9:16",
-            "media": [],
-            "note": "Word 中还有三条实践建议：先说清需求、指定脚本结构、要求每段画面/口播/字幕可拍。"
+            "note": "Word 中还有三条实践建议：先说清需求、指定脚本结构、要求每段画面/口播/字幕可拍。",
+            "steps": [],
+            "placeholders": [],
+            "media": []
           }
         ]
       }

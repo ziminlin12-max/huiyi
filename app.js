@@ -383,6 +383,7 @@
       if (location.hash !== hash) history.pushState(null,'',hash);
     }
     closeNav(); promptPage.hidden=false; document.body.classList.add('prompts-open');
+    updatePageNavigation(true);
     if (!promptPageRendered) renderPromptPage();
     document.title=(content.promptCatalog.title||'提示词总览')+' · '+(content.site.title||'SS-Ai');
     requestAnimationFrame(()=>{
@@ -391,14 +392,32 @@
     });
   }
 
+  function updatePageNavigation(isPromptPage) {
+    document.querySelectorAll('.nav-page-link').forEach(link => {
+      const active = link.id === (isPromptPage ? 'navPrompts' : 'navHome');
+      link.classList.toggle('current', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function showHomePage(targetHash = '#top', updateHistory = false) {
+    if (updateHistory && location.hash !== targetHash) history.pushState(null, '', targetHash);
+    closeNav();
+    if (promptPage) promptPage.hidden = true;
+    document.body.classList.remove('prompts-open');
+    document.title=content.site.title||defaultSite.title||'SS-Ai基础问答';
+    updatePageNavigation(false);
+    requestAnimationFrame(() => {
+      if (targetHash === '#top' || !targetHash) window.scrollTo({ top: 0, behavior: 'instant' });
+      else document.getElementById(targetHash.slice(1))?.scrollIntoView({ block: 'start' });
+    });
+  }
+
   function syncPromptRoute() {
     const match=location.hash.match(/^#prompts(?:\/([a-z\d_-]+))?$/i);
     if (match) showPromptPage(match[1]||null,false);
-    else {
-      if (promptPage) promptPage.hidden=true;
-      document.body.classList.remove('prompts-open');
-      document.title=content.site.title||defaultSite.title||'SS-Ai基础问答';
-    }
+    else showHomePage(location.hash || '#top', false);
   }
 
   function updateCards() {
@@ -699,8 +718,16 @@
   shade.addEventListener('click', closeNav);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeNav(); });
   document.addEventListener('click', event => {
+    const homeLink = event.target.closest('[data-home-page]');
+    if (homeLink) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showHomePage('#top', true);
+      return;
+    }
     const link = event.target.closest('[data-open-prompt], [data-open-prompt-section]');
     if (!link) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const sectionId = link.dataset.openPromptSection || link.dataset.openPrompt || null;
     showPromptPage(sectionId || null, true);
