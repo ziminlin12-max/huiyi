@@ -88,8 +88,8 @@
     if (!value || typeof value !== 'object' || Number(value.schemaVersion) !== 1) {
       throw new Error('内容文件版本不正确，请导入 SS-Ai 版本 1 的内容文件。');
     }
-    if (!Array.isArray(value.lessons) || value.lessons.length !== 6) {
-      throw new Error('请保留六篇教程。');
+    if (!Array.isArray(value.lessons) || value.lessons.length !== 8) {
+      throw new Error('请保留六篇思维地图教程和两篇专题教程，共八篇。');
     }
     const incoming = clone(value);
     const ids = new Set();
@@ -100,6 +100,7 @@
       }
       ids.add(lesson.id);
       if (!['image', 'video'].includes(lesson.type)) throw new Error('教程类型必须为 image 或 video。');
+      lesson.mapVisible = lesson.mapVisible !== false;
       ['title', 'desc', 'label', 'keys', 'exercise', 'prompt'].forEach(key => { lesson[key] = text(lesson[key]); });
       ['prep', 'steps', 'notes', 'checks'].forEach(key => {
         if (!Array.isArray(lesson[key])) lesson[key] = [];
@@ -116,15 +117,21 @@
       }) : [];
       return lesson;
     });
-    if (incoming.lessons.filter(lesson => lesson.type === 'image').length !== 3) {
-      throw new Error('思维地图需要三篇生图教程和三篇视频教程。');
+    if (incoming.lessons.filter(lesson => lesson.type === 'image').length !== 4 || incoming.lessons.filter(lesson => lesson.type === 'video').length !== 4) {
+      throw new Error('首页卡片需要四篇生图教程和四篇生视频教程。');
+    }
+    if (['image', 'video'].some(type => incoming.lessons.filter(lesson => lesson.type === type && lesson.mapVisible).length !== 3)) {
+      throw new Error('思维地图需保留三篇生图和三篇生视频教程；新增专题卡请从思维地图隐藏。');
     }
     incoming.site = incoming.site && typeof incoming.site === 'object' && !Array.isArray(incoming.site) ? incoming.site : {};
     Object.keys(incoming.site).forEach(key => {
       if (key !== 'faq') incoming.site[key] = text(incoming.site[key]);
     });
     if (Array.isArray(incoming.site.faq)) {
-      incoming.site.faq = incoming.site.faq.map(item => ({ question: text(item && item.question), answer: text(item && item.answer) }));
+      incoming.site.faq = incoming.site.faq.map(item => ({
+        category: item && item.category === 'video' ? 'video' : 'image',
+        question: text(item && item.question), answer: text(item && item.answer)
+      }));
     } else delete incoming.site.faq;
     incoming.sharedGuides = Array.isArray(incoming.sharedGuides) ? incoming.sharedGuides.map(guide => ({
       title: text(guide && guide.title), html: sanitizeHTML(guide && guide.html)
@@ -174,12 +181,14 @@
   const artwork = {
     'image-reverse': 'art-image-1', 'image-advertising': 'art-image-2',
     'image-lifestyle': 'art-image-3', 'video-hooks': 'art-video-1',
-    'video-script': 'art-video-2', 'video-analysis': 'art-video-3'
+    'video-script': 'art-video-2', 'video-analysis': 'art-video-3',
+    'video-face-consistency': 'art-video-face', 'image-brand-logo': 'art-image-logo'
   };
   const artHints = {
     'image-reverse': '主体 · 构图 · 光线', 'image-advertising': '人群 · 卖点 · 版位',
     'image-lifestyle': '场景 · 光线 · 质感', 'video-hooks': '痛点 · 画面 · 承接',
-    'video-script': '时码 · 镜头 · 口播', 'video-analysis': '结构 · 节奏 · 改写'
+    'video-script': '时码 · 镜头 · 口播', 'video-analysis': '结构 · 节奏 · 改写',
+    'video-face-consistency': '固定人物 · 短镜头 · 逐帧校验', 'image-brand-logo': '无字底图 · 官方素材 · 后期合成'
   };
 
   function resolveMedia(path) {
@@ -231,10 +240,6 @@
     set('#mindmap .intro-row>p', site.mapDescription);
     set('#library .section-head h2', site.libraryTitle);
     set('#library .section-head>p', site.libraryDescription);
-    const promptHeading=document.querySelector('#library .section-head h2');
-    if(promptHeading)promptHeading.textContent=content.promptCatalog.title||'提示词总览';
-    const promptHeadingDescription=document.querySelector('#library .section-head>p');
-    if(promptHeadingDescription)promptHeadingDescription.textContent=(content.promptCatalog.sections||[]).length+' 组纵向专题 · Word 效果参考图 · 一键展开与复制';
     set('.learning-path h2', site.learningTitle);
     set('.learning-path p', site.learningDescription);
     set('#faq h2', site.faqTitle);
@@ -242,10 +247,15 @@
     if (Array.isArray(site.faq)) {
       const list = document.querySelector('#faq>div:last-child');
       list.replaceChildren();
-      site.faq.forEach(item => {
-        const details = el('details');
-        details.append(el('summary', '', item.question), el('p', '', item.answer));
-        list.appendChild(details);
+      [['image', 'AI 生图问题'], ['video', 'AI 生视频问题']].forEach(([category, heading]) => {
+        const group = el('section', 'faq-category faq-category-' + category);
+        group.appendChild(el('h3', '', heading));
+        site.faq.filter(item => item.category === category).forEach(item => {
+          const details = el('details');
+          details.append(el('summary', '', item.question), el('p', '', item.answer));
+          group.appendChild(details);
+        });
+        list.appendChild(group);
       });
     }
     set('.footer>span:first-of-type', site.footerNote);
@@ -436,12 +446,17 @@
     mobile.replaceChildren();
     cards.replaceChildren();
     const groups = { image: [], video: [] };
-    lessons.forEach((lesson, index) => groups[lesson.type].push({ lesson, index }));
+    const mapGroups = { image: [], video: [] };
+    lessons.forEach((lesson, index) => {
+      const item = { lesson, index };
+      groups[lesson.type].push(item);
+      if (lesson.mapVisible) mapGroups[lesson.type].push(item);
+    });
 
     ['image', 'video'].forEach((type, groupIndex) => {
       const group = el('section', 'map-mobile-group' + (type === 'video' ? ' video' : ''));
       group.appendChild(el('h3', '', (groupIndex ? '02 / 生视频' : '01 / 生图创作')));
-      groups[type].forEach(({ lesson, index }, position) => {
+      mapGroups[type].forEach(({ lesson, index }, position) => {
         const slot = position + (type === 'video' ? 4 : 1);
         const node = button('mind-node ' + (type === 'video' ? 'video ' : '') + 'map-n' + slot, undefined, () => openLesson(index));
         node.dataset.index = index;
@@ -677,7 +692,10 @@
     renderLessons();
     renderPromptDirectory();
     promptPageRendered = false;
-    if (document.body.classList.contains('prompts-open')) renderPromptPage();
+    if (document.body.classList.contains('prompts-open')) {
+      renderPromptPage();
+      document.title=(content.promptCatalog.title||'提示词总览')+' · '+(content.site.title||'SS-Ai');
+    }
     if (wasOpen) {
       const nextIndex = lessons.findIndex(lesson => lesson.id === previousId);
       if (nextIndex >= 0) openLesson(nextIndex);

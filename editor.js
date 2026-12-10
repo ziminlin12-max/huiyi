@@ -98,6 +98,13 @@
     });
     wrap.append(caption,input); if(options.hint) wrap.append(el('small','editor-inline-note',options.hint)); return wrap;
   }
+  function selectField(label, target, key, choices) {
+    const wrap=el('label','editor-field'),caption=el('span','',label),select=el('select');
+    choices.forEach(([value,name])=>{const option=el('option','',name);option.value=value;select.append(option);});
+    select.value=target[key]||choices[0][0];
+    select.addEventListener('change',()=>{target[key]=select.value;changed();});
+    wrap.append(caption,select);return wrap;
+  }
   function richField(label, target, key) {
     const wrap=el('div','editor-field'); wrap.append(el('span','',label));
     const toolbar=el('div','editor-toolbar'), editor=el('div','editor-rich');
@@ -131,7 +138,7 @@
       }
       return;
     }
-    sidebar.replaceChildren(el('p','','选择教程；上下移动会同步调整教程卡片和前后篇顺序。同类教程在思维地图中跟随排序。'));
+    sidebar.replaceChildren(el('p','','上下移动会同步调整教程卡片和前后篇顺序。原有六篇教程继续对应思维地图节点；模特面部一致性与品牌 Logo 两篇专题只显示在卡片区。'));
     working.lessons.forEach((l,i)=>{
       const row=el('div','editor-lesson'+(l.id===selectedId?' is-selected':''));row.dataset.lessonId=l.id;
       const choose=button('',()=>{selectedId=l.id;if(activeTab==='site'||activeTab==='publish')activeTab='lesson';render();},'');
@@ -230,8 +237,8 @@
     const catalogGroup=group('提示词总览第二页');catalogGroup.append(field('页面标题',working.promptCatalog,'title'),field('页面介绍',working.promptCatalog,'subtitle',{multiline:true,rows:3}),el('small','editor-inline-note',`共 ${working.promptCatalog.sections.length} 个专题；可在左侧“总览提示词/参考图”页签调整专题和条目顺序。`));pane.append(catalogGroup);
     const sections=group('地图、教程库与学习路径');[['思维地图标题','mapTitle'],['思维地图说明','mapDescription'],['教程库标题','libraryTitle'],['教程库说明','libraryDescription'],['学习路径标题','learningTitle'],['学习路径说明','learningDescription'],['页脚文案','footerNote']].forEach(([name,key])=>sections.append(field(name,site,key,{multiline:key==='learningDescription'})));pane.append(sections);
     const faq=group('常见问题');faq.append(field('常见问题标题',site,'faqTitle'),field('常见问题介绍',site,'faqIntro',{multiline:true}));
-    (site.faq||[]).forEach((item,index)=>{const card=group(`问题 ${index+1} · ${item.question}`);card.append(field('问题',item,'question'),field('回答',item,'answer',{multiline:true}));const controls=el('div','editor-toolbar');[-1,1].forEach(offset=>{const b=button(offset<0?'↑ 上移':'↓ 下移',()=>{const j=index+offset;[site.faq[index],site.faq[j]]=[site.faq[j],site.faq[index]];changed();render();},'editor-small');b.disabled=index+offset<0||index+offset>=site.faq.length;controls.append(b);});controls.append(button('移除此问题',()=>{if(confirm('从草稿中移除此问答？')){site.faq.splice(index,1);changed();render();}},'editor-small'));card.append(controls);faq.append(card);});
-    faq.append(button('＋ 添加问答',()=>{site.faq.push({question:'新的问题',answer:''});changed();render();},'editor-small'));pane.append(faq);
+    (site.faq||[]).forEach((item,index)=>{const categoryName=item.category==='video'?'生视频':'生图';const card=group(`${categoryName}问题 ${index+1} · ${item.question}`);card.append(selectField('问题分类',item,'category',[['image','AI 生图'],['video','AI 生视频']]),field('问题',item,'question'),field('回答',item,'answer',{multiline:true}));const controls=el('div','editor-toolbar');[-1,1].forEach(offset=>{const b=button(offset<0?'↑ 上移':'↓ 下移',()=>{const j=index+offset;[site.faq[index],site.faq[j]]=[site.faq[j],site.faq[index]];changed();render();},'editor-small');b.disabled=index+offset<0||index+offset>=site.faq.length;controls.append(b);});controls.append(button('移除此问题',()=>{if(confirm('从草稿中移除此问答？')){site.faq.splice(index,1);changed();render();}},'editor-small'));card.append(controls);faq.append(card);});
+    faq.append(button('＋ 添加问答',()=>{site.faq.push({category:'image',question:'新的问题',answer:''});changed();render();},'editor-small'));pane.append(faq);
     const guides=group('延伸问答与验收 · 第一篇教程附录');working.sharedGuides.forEach((guide,index)=>{const section=group(`附录 ${index+1} · ${guide.title}`);section.append(field('附录标题',guide,'title'),richField('附录正文',guide,'html'));guides.append(section);});pane.append(guides);
   }
   function renderPublish() {
@@ -248,7 +255,7 @@
     ({lesson:renderLesson,media:renderMedia,'prompt-media':renderPromptMedia,site:renderSite,publish:renderPublish})[activeTab]();pane.scrollTop=0;
   }
   async function openEditor(id) {
-    if(!loaded){loaded=true;try{const stored=await readDraft();if(stored?.schemaVersion===1&&stored.content?.lessons?.length===6){working=stored.content;if(!working.promptCatalog?.sections?.length)working.promptCatalog=clone(published.promptCatalog);assets=new Map(stored.assets||[]);draftSavedAt=stored.savedAt;setStatus('已恢复本机草稿 · '+timeLabel(stored.savedAt)+' · 尚未发布');}else setStatus('当前发布版本 · 修改会自动保存为本机草稿');}catch(error){setStatus('浏览器草稿存储不可用；修改后请导出发布包。'+error.message,true);}}
+    if(!loaded){loaded=true;try{const stored=await readDraft();if(stored?.schemaVersion===1&&stored.content?.lessons?.length===8){working=stored.content;if(!working.promptCatalog?.sections?.length)working.promptCatalog=clone(published.promptCatalog);assets=new Map(stored.assets||[]);draftSavedAt=stored.savedAt;setStatus('已恢复本机草稿 · '+timeLabel(stored.savedAt)+' · 尚未发布');}else setStatus('当前发布版本 · 修改会自动保存为本机草稿');}catch(error){setStatus('浏览器草稿存储不可用；修改后请导出发布包。'+error.message,true);}}
     if(id&&working.lessons.some(l=>l.id===id))selectedId=id;
     const lessonDialog=document.querySelector('#lessonDialog');returnLessonId=lessonDialog.open?app.currentLessonId:null;
     if(lessonDialog.open)lessonDialog.close();
