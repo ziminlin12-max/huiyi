@@ -129,6 +129,27 @@
     incoming.sharedGuides = Array.isArray(incoming.sharedGuides) ? incoming.sharedGuides.map(guide => ({
       title: text(guide && guide.title), html: sanitizeHTML(guide && guide.html)
     })) : [];
+    const promptCatalog = value.promptCatalog && typeof value.promptCatalog === 'object' ? value.promptCatalog : {};
+    incoming.promptCatalog = {
+      title: text(promptCatalog.title || '提示词总览'),
+      subtitle: text(promptCatalog.subtitle || ''),
+      sections: Array.isArray(promptCatalog.sections) ? promptCatalog.sections.map((section, sectionIndex) => ({
+        id: /^[a-z\d][a-z\d_-]{0,79}$/i.test(text(section && section.id)) ? text(section.id) : 'prompt-section-' + (sectionIndex + 1),
+        number: text(section && section.number), title: text(section && section.title),
+        subtitle: text(section && section.subtitle), ribbon: text(section && section.ribbon),
+        entries: Array.isArray(section && section.entries) ? section.entries.map((entry, entryIndex) => ({
+          id: /^[a-z\d][a-z\d_-]{0,79}$/i.test(text(entry && entry.id)) ? text(entry.id) : 'prompt-' + sectionIndex + '-' + entryIndex,
+          kind: ['prompt','guide','playbook'].includes(text(entry && entry.kind)) ? text(entry.kind) : 'prompt',
+          title: text(entry && entry.title), source: text(entry && entry.source),
+          summary: text(entry && entry.summary), prompt: text(entry && entry.prompt), note: text(entry && entry.note),
+          steps: Array.isArray(entry && entry.steps) ? entry.steps.map(text) : [],
+          placeholders: Array.isArray(entry && entry.placeholders) ? entry.placeholders.map(text) : [],
+          media: Array.isArray(entry && entry.media) ? entry.media.map(item => ({
+            src: safeURL(item && item.src, true), alt: text(item && item.alt), caption: text(item && item.caption)
+          })) : []
+        })) : []
+      })) : []
+    };
     return incoming;
   }
 
@@ -145,6 +166,10 @@
   const cards = document.querySelector('#cards');
   const input = document.querySelector('#searchInput');
   const lessonDialog = document.querySelector('#lessonDialog');
+  const promptPage = document.querySelector('#promptPage');
+  const promptPageContent = document.querySelector('#promptPageContent');
+  const promptDirectory = document.querySelector('#promptDirectory');
+  let promptPageRendered = false;
   const svgPaths = [...document.querySelectorAll('.mindmap svg path')];
   const artwork = {
     'image-reverse': 'art-image-1', 'image-advertising': 'art-image-2',
@@ -206,6 +231,10 @@
     set('#mindmap .intro-row>p', site.mapDescription);
     set('#library .section-head h2', site.libraryTitle);
     set('#library .section-head>p', site.libraryDescription);
+    const promptHeading=document.querySelector('#library .section-head h2');
+    if(promptHeading)promptHeading.textContent=content.promptCatalog.title||'提示词总览';
+    const promptHeadingDescription=document.querySelector('#library .section-head>p');
+    if(promptHeadingDescription)promptHeadingDescription.textContent=(content.promptCatalog.sections||[]).length+' 组纵向专题 · Word 效果参考图 · 一键展开与复制';
     set('.learning-path h2', site.learningTitle);
     set('.learning-path p', site.learningDescription);
     set('#faq h2', site.faqTitle);
@@ -225,6 +254,151 @@
     set('.boot-copy strong', site.brandName);
     const bootBrand = document.querySelector('.boot-copy strong');
     if (bootBrand) bootBrand.append(document.createElement('br'), el('em', '', site.brandSubtitle));
+  }
+
+  function makeGarland() {
+    const wrap = el('div', 'prompt-garland');
+    wrap.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 620 52'); svg.setAttribute('preserveAspectRatio', 'none');
+    const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', 'M3 8 C110 47 191 4 310 28 C426 51 514 5 617 13'); svg.append(path);
+    for (let i = 0; i < 14; i++) {
+      const x = 18 + i * 45, y = i % 2 ? 15 : 21;
+      for (const side of [-1, 1]) {
+        const leaf = document.createElementNS(svg.namespaceURI, 'ellipse');
+        leaf.setAttribute('cx', String(x + side * 5)); leaf.setAttribute('cy', String(y + (i % 3) * 1.4));
+        leaf.setAttribute('rx', '7'); leaf.setAttribute('ry', '2.7'); leaf.setAttribute('transform', `rotate(${side * 31} ${x + side * 5} ${y})`);
+        leaf.setAttribute('class', 'garland-leaf'); svg.append(leaf);
+      }
+      if (i % 2 === 0) {
+        const bulb = document.createElementNS(svg.namespaceURI, 'circle');
+        bulb.setAttribute('cx', String(x)); bulb.setAttribute('cy', String(y + 12)); bulb.setAttribute('r', i % 4 ? '3' : '4'); bulb.setAttribute('class', 'garland-light'); svg.append(bulb);
+      }
+      if (i % 4 === 1) {
+        const berry = document.createElementNS(svg.namespaceURI, 'circle');
+        berry.setAttribute('cx', String(x + 5)); berry.setAttribute('cy', String(y - 3)); berry.setAttribute('r', '2.6'); berry.setAttribute('class', 'garland-berry'); svg.append(berry);
+      }
+    }
+    wrap.append(svg); return wrap;
+  }
+
+  function renderPromptDirectory() {
+    if (!promptDirectory) return;
+    promptDirectory.replaceChildren();
+    const sections = content.promptCatalog.sections || [];
+    sections.forEach(section => {
+      const link = el('a', 'prompt-directory-card');
+      link.href = '#prompts/' + section.id; link.dataset.openPromptSection = section.id;
+      const art = el('div', 'prompt-directory-art');
+      const firstMedia = section.entries.flatMap(entry => entry.media || []).find(item => item.src);
+      if (firstMedia) {
+        const img = el('img'); img.src = mediaResolver(firstMedia.src); img.alt = firstMedia.alt || section.title; img.loading = 'lazy'; art.append(img);
+      } else art.append(el('b', '', section.number || '✦'));
+      const copy = el('div', 'prompt-directory-copy');
+      copy.append(el('small', '', 'CHAPTER ' + (section.number || '✦') + '　·　' + section.entries.length + ' 项'), el('strong', '', section.title), el('span', '', section.subtitle));
+      link.append(art, copy); promptDirectory.append(link);
+    });
+  }
+
+  function renderPromptPage() {
+    if (!promptPageContent) return;
+    promptPageContent.replaceChildren();
+    const catalog = content.promptCatalog || { title: '提示词总览', subtitle: '', sections: [] };
+    const hero = el('header', 'prompt-hero');
+    hero.append(el('span', 'prompt-float f1', '✦'), el('span', 'prompt-float f2', '✧'), el('span', 'prompt-float f3', '❄'), el('span', 'prompt-float f4', '✦'));
+    hero.append(el('div', 'prompt-kicker', 'SS—AI　/　HOLIDAY CREATIVE LIBRARY'));
+    const title = el('h1'); title.id = 'promptPageTitle'; title.append(document.createTextNode('一份有温度的 '), el('em', '', catalog.title||'提示词总览')); hero.append(title);
+    hero.append(el('p', '', catalog.subtitle));
+    const meta = el('div', 'prompt-hero-meta');
+    meta.append(el('span', '', '❄　' + catalog.sections.length + ' 个创作专题'), el('span', '', '✦　参考图来自你的 Word'), el('span', '', '✧　可复制 · 可继续补图'));
+    hero.append(meta, makeGarland()); promptPageContent.append(hero);
+    const snow = [['s1','❄'],['s2','✧'],['s3','✦'],['s4','❄']];
+    snow.forEach(([cls, symbol]) => { const node = el('span', 'prompt-snow ' + cls, symbol); node.setAttribute('aria-hidden','true'); promptPageContent.append(node); });
+
+    catalog.sections.forEach(section => {
+      const block = el('section', 'prompt-section'); block.id = 'promptSection-' + section.id;
+      const heading = el('div', 'prompt-section-heading');
+      heading.append(el('span','prompt-section-number',section.number || '✦'));
+      const headingCopy = el('div'); headingCopy.append(el('h2','',section.title),el('p','',section.subtitle));
+      heading.append(headingCopy, el('span','prompt-ribbon',section.ribbon)); block.append(heading);
+      section.entries.forEach((entry, entryIndex) => {
+        const card = el('article','prompt-entry'); card.dataset.promptId = entry.id;
+        const ornament = el('span','prompt-ornament' + (entryIndex % 3 === 1 ? ' red' : entryIndex % 3 === 2 ? ' green' : ''));
+        ornament.setAttribute('aria-hidden','true'); card.append(ornament);
+        const copy = el('div','prompt-entry-copy');
+        const badge = el('div','prompt-entry-meta'); badge.append(el('span','',entry.kind === 'playbook' ? '创作方法' : entry.kind === 'guide' ? '视觉检查' : '提示词'), el('span','prompt-source',entry.source));
+        copy.append(badge,el('h3','',entry.title),el('p','prompt-entry-summary',entry.summary));
+        if (entry.prompt) {
+          const hint = el('div','prompt-prompt-hint',entry.prompt.replace(/\s+/g,' ').slice(0,132) + (entry.prompt.length > 132 ? '…' : ''));
+          copy.append(hint);
+        }
+        if (entry.note) copy.append(el('p','prompt-rule-note',entry.note));
+        if (entry.kind === 'playbook') {
+          const steps = el('div','prompt-steps');
+          entry.steps.forEach((step,index) => { const row=el('div','prompt-step'); row.append(el('b','',String(index+1).padStart(2,'0')),el('span','',step)); steps.append(row); });
+          copy.append(steps);
+        }
+        const actions = el('div','prompt-entry-actions');
+        if (entry.prompt) {
+          const details = el('details','prompt-full'), summary = el('summary','',entry.kind === 'guide' ? '展开完整创作规则' : '展开完整提示词');
+          details.append(summary,el('pre','prompt-text',entry.prompt)); copy.append(details);
+          const copyButton = el('button','prompt-copy','复制' + (entry.kind === 'guide' ? '参考规则' : '提示词') + ' ↗');
+          copyButton.type='button'; copyButton.addEventListener('click',async()=>{
+            try { await navigator.clipboard.writeText(entry.prompt); copyStatus.textContent='已复制 ✓'; }
+            catch { const range=document.createRange();range.selectNodeContents(details.querySelector('.prompt-text'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);copyStatus.textContent='已选中，请手动复制'; }
+          });
+          actions.append(copyButton);
+        }
+        const editImages = el('a','','管理参考图　↗'); editImages.href='#manageContent';
+        editImages.addEventListener('click',event=>{event.preventDefault();window.dispatchEvent(new CustomEvent('ssai:edit-prompts',{detail:{id:entry.id}}));});
+        actions.append(editImages); copy.append(actions);
+        const copyStatus=el('div','prompt-copy-status');copyStatus.setAttribute('aria-live','polite');copy.append(copyStatus);
+
+        const visual = el('div','prompt-entry-visual');
+        const gallery = el('div','prompt-gallery');
+        (entry.media||[]).forEach(item=>{
+          if (!item.src) return;
+          const figure=el('figure','prompt-reference'),img=el('img');img.src=mediaResolver(item.src);img.alt=item.alt||item.caption||entry.title;img.loading='lazy';
+          figure.append(img,el('figcaption','',item.caption||item.alt||'效果参考'));gallery.append(figure);
+        });
+        const placeholderNames = entry.placeholders && entry.placeholders.length ? entry.placeholders : ['添加自己的效果参考图'];
+        if (placeholderNames.length === 1 && gallery.children.length === 1) placeholderNames.push('再放一张对照参考图');
+        if (placeholderNames.length === 1 && gallery.children.length === 0) placeholderNames.push('可以继续添加参考图');
+        placeholderNames.forEach(label=>{const slot=el('div','prompt-reference upload-slot');slot.append(el('div','',''));slot.firstChild.append(el('span','','✦'),el('strong','',label));gallery.append(slot);});
+        if (!gallery.children.length) { const slot=el('div','prompt-reference upload-slot');slot.append(el('span','','✦'),el('strong','','添加效果参考图'));gallery.append(slot); }
+        if (gallery.children.length === 1) gallery.classList.add('single');
+        visual.append(gallery,el('div','prompt-entry-visual-note','Word 参考图已放入　·　虚线框预留给你的效果图'));
+        card.append(copy,visual); block.append(card);
+      });
+      promptPageContent.append(block);
+    });
+    const footer=el('footer','prompt-page-footer');footer.append(el('span','','保持产品事实不变，让画面表达更有方向。'),buttonLink('#top','返回首页 ↑'));promptPageContent.append(footer);
+    promptPageRendered=true;
+    function buttonLink(href,label){const a=el('a','',label);a.href=href;return a;}
+  }
+
+  function showPromptPage(sectionId = null, updateHistory = false) {
+    if (updateHistory) {
+      const hash = sectionId ? '#prompts/' + sectionId : '#prompts';
+      if (location.hash !== hash) history.pushState(null,'',hash);
+    }
+    closeNav(); promptPage.hidden=false; document.body.classList.add('prompts-open');
+    if (!promptPageRendered) renderPromptPage();
+    document.title=(content.promptCatalog.title||'提示词总览')+' · '+(content.site.title||'SS-Ai');
+    requestAnimationFrame(()=>{
+      if (sectionId) document.querySelector('#promptSection-'+CSS.escape(sectionId))?.scrollIntoView({behavior:'smooth',block:'start'});
+      else window.scrollTo({top:0,behavior:'smooth'});
+    });
+  }
+
+  function syncPromptRoute() {
+    const match=location.hash.match(/^#prompts(?:\/([a-z\d_-]+))?$/i);
+    if (match) showPromptPage(match[1]||null,false);
+    else {
+      if (promptPage) promptPage.hidden=true;
+      document.body.classList.remove('prompts-open');
+      document.title=content.site.title||defaultSite.title||'SS-Ai基础问答';
+    }
   }
 
   function updateCards() {
@@ -482,6 +656,9 @@
     lessons = content.lessons;
     renderSite();
     renderLessons();
+    renderPromptDirectory();
+    promptPageRendered = false;
+    if (document.body.classList.contains('prompts-open')) renderPromptPage();
     if (wasOpen) {
       const nextIndex = lessons.findIndex(lesson => lesson.id === previousId);
       if (nextIndex >= 0) openLesson(nextIndex);
@@ -521,6 +698,15 @@
   });
   shade.addEventListener('click', closeNav);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeNav(); });
+  document.addEventListener('click', event => {
+    const link = event.target.closest('[data-open-prompt], [data-open-prompt-section]');
+    if (!link) return;
+    event.preventDefault();
+    const sectionId = link.dataset.openPromptSection || link.dataset.openPrompt || null;
+    showPromptPage(sectionId || null, true);
+  });
+  window.addEventListener('hashchange', syncPromptRoute);
+  window.addEventListener('popstate', syncPromptRoute);
   document.querySelectorAll('.mega-links a[data-open]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
     closeNav();
@@ -592,9 +778,13 @@
     setMediaResolver(resolver) {
       mediaResolver = typeof resolver === 'function' ? resolver : path => path;
       if (lessonDialog.open && currentLessonId) openLesson(lessons.findIndex(lesson => lesson.id === currentLessonId));
+      renderPromptDirectory();
+      if (document.body.classList.contains('prompts-open')) { promptPageRendered=false; renderPromptPage(); }
     },
     sanitizeHTML
   };
   renderSite();
   renderLessons();
+  renderPromptDirectory();
+  syncPromptRoute();
 })();

@@ -5,14 +5,14 @@
   if (!app) return;
   const published = app.getContent();
   const clone = value => structuredClone(value);
-  let working = clone(published), assets = new Map(), selectedId = working.lessons[0].id;
+  let working = clone(published), assets = new Map(), selectedId = working.lessons[0].id, selectedPromptId = working.promptCatalog?.sections?.[0]?.entries?.[0]?.id;
   let activeTab = 'lesson', loaded = false, busy = false, dirty = false, saveTimer;
   let dbPromise, saveQueue = Promise.resolve(), objectUrls = new Map(), revision = 0;
   let returnLessonId = null, draftSavedAt = null;
   const dialog = document.createElement('dialog');
   dialog.id = 'contentEditor'; dialog.className = 'editor-dialog';
   dialog.setAttribute('aria-labelledby', 'editorTitle');
-  dialog.innerHTML = `<div class="editor-shell"><header class="editor-head"><div><small>SS—AI / CONTENT STUDIO</small><h2 id="editorTitle">内容管理</h2><p>修改文字、上传素材、调整顺序。草稿保存在此浏览器，导出发布包后可更新线上网站。</p></div><button type="button" class="editor-close" aria-label="关闭内容管理">×</button></header><div class="editor-tabs" role="tablist" aria-label="管理内容"><button type="button" role="tab" data-tab="lesson">教程文字</button><button type="button" role="tab" data-tab="media">图片与视频</button><button type="button" role="tab" data-tab="site">首页与问答</button><button type="button" role="tab" data-tab="publish">保存与发布</button></div><div class="editor-body"><aside class="editor-sidebar" aria-label="教程选择和排序"></aside><section class="editor-pane" role="tabpanel" tabindex="0"></section></div><footer class="editor-bottom"><span class="editor-status" role="status" aria-live="polite">正在载入…</span><div class="editor-actions"><button class="editor-btn" type="button" data-action="save">保存草稿</button><button class="editor-btn" type="button" data-action="preview">保存并预览</button><button class="editor-btn primary" type="button" data-action="export">导出发布包 ↗</button></div></footer></div>`;
+  dialog.innerHTML = `<div class="editor-shell"><header class="editor-head"><div><small>SS—AI / CONTENT STUDIO</small><h2 id="editorTitle">内容管理</h2><p>修改文字、上传素材、调整顺序。草稿保存在此浏览器，导出发布包后可更新线上网站。</p></div><button type="button" class="editor-close" aria-label="关闭内容管理">×</button></header><div class="editor-tabs" role="tablist" aria-label="管理内容"><button type="button" role="tab" data-tab="lesson">教程文字</button><button type="button" role="tab" data-tab="media">教程图片/视频</button><button type="button" role="tab" data-tab="prompt-media">总览提示词/参考图</button><button type="button" role="tab" data-tab="site">首页与问答</button><button type="button" role="tab" data-tab="publish">保存与发布</button></div><div class="editor-body"><aside class="editor-sidebar" aria-label="内容选择和排序"></aside><section class="editor-pane" role="tabpanel" tabindex="0"></section></div><footer class="editor-bottom"><span class="editor-status" role="status" aria-live="polite">正在载入…</span><div class="editor-actions"><button class="editor-btn" type="button" data-action="save">保存草稿</button><button class="editor-btn" type="button" data-action="preview">保存并预览</button><button class="editor-btn primary" type="button" data-action="export">导出发布包 ↗</button></div></footer></div>`;
   document.body.append(dialog);
   const pane = dialog.querySelector('.editor-pane'), sidebar = dialog.querySelector('.editor-sidebar');
   const status = dialog.querySelector('.editor-status');
@@ -70,7 +70,11 @@
     if (!assets.has(path)) return path;
     const url = URL.createObjectURL(assets.get(path)); objectUrls.set(path, url); return url;
   }
-  function mediaReferences(data) { return new Set(data.lessons.flatMap(l=>(l.gallery||[]).flatMap(item=>[item.src,item.poster]).filter(Boolean))); }
+  function mediaReferences(data) {
+    const refs=data.lessons.flatMap(l=>(l.gallery||[]).flatMap(item=>[item.src,item.poster]));
+    for(const section of data.promptCatalog?.sections||[])for(const entry of section.entries||[])for(const item of entry.media||[])refs.push(item.src,item.poster);
+    return new Set(refs.filter(Boolean));
+  }
   function pruneUnusedAssets() {
     const references=mediaReferences(working), previewReferences=mediaReferences(app.getContent());
     for(const path of assets.keys())if(!references.has(path))assets.delete(path);
@@ -90,7 +94,7 @@
     input.addEventListener('input',()=>{
       target[key]=options.lines?input.value.split('\n').map(x=>x.trim()).filter(Boolean):input.value;
       changed();
-      if(key==='title') { const name=sidebar.querySelector(`[data-lesson-id="${selectedId}"] .editor-lesson-title`); if(name) name.textContent=input.value||'未命名教程'; }
+      if(key==='title') { const name=sidebar.querySelector(activeTab==='prompt-media'?`[data-prompt-id="${selectedPromptId}"] .editor-lesson-title`:`[data-lesson-id="${selectedId}"] .editor-lesson-title`); if(name) name.textContent=input.value||'未命名'; }
     });
     wrap.append(caption,input); if(options.hint) wrap.append(el('small','editor-inline-note',options.hint)); return wrap;
   }
@@ -109,7 +113,24 @@
     wrap.append(toolbar,editor,el('small','editor-inline-note','可直接修改正文；原有表格和分节会保留。图片与视频请在素材页添加。'));return wrap;
   }
   function group(title, open = false) { const d=el('details','editor-group');d.open=open;d.append(el('summary','',title));return d; }
+  function promptEntries(){return (working.promptCatalog?.sections||[]).flatMap(section=>section.entries.map((entry,index)=>({section,entry,index})));}
+  function findPrompt(id){for(const section of working.promptCatalog?.sections||[]){const entry=section.entries.find(item=>item.id===id);if(entry)return {section,entry};}return null;}
   function renderSidebar() {
+    if(activeTab==='prompt-media'){
+      sidebar.replaceChildren(el('p','','选择总览专题；调整顺序会同步更新第二页。选中后可编辑提示词并上传、排列效果参考图。'));
+      for(const section of working.promptCatalog?.sections||[]){
+      const sectionRow=el('div','editor-section-row'), sectionName=el('span','editor-section-label',section.number+' / '+section.title);
+      const sectionOrder=el('div','editor-section-order');[-1,1].forEach(offset=>{const b=button(offset<0?'↑':'↓',()=>{const catalog=working.promptCatalog.sections,j=catalog.indexOf(section);[catalog[j],catalog[j+offset]]=[catalog[j+offset],catalog[j]];changed();render();},'editor-small');const j=working.promptCatalog.sections.indexOf(section)+offset;b.disabled=j<0||j>=working.promptCatalog.sections.length;b.setAttribute('aria-label',section.title+(offset<0?'专题上移':'专题下移'));sectionOrder.append(b);});
+      sectionRow.append(sectionName,sectionOrder);sidebar.append(sectionRow);
+        section.entries.forEach((entry,index)=>{
+          const row=el('div','editor-lesson editor-prompt-item'+(entry.id===selectedPromptId?' is-selected':''));row.dataset.promptId=entry.id;
+          const choose=button('',()=>{selectedPromptId=entry.id;render();},'');choose.append(el('small','',entry.source||section.title),el('span','editor-lesson-title',entry.title));
+          const controls=el('div','editor-order');[-1,1].forEach(offset=>{const move=button(offset<0?'↑ 上移':'↓ 下移',()=>{const j=index+offset;[section.entries[index],section.entries[j]]=[section.entries[j],section.entries[index]];changed();render();},'');move.disabled=index+offset<0||index+offset>=section.entries.length;controls.append(move);});
+          row.append(choose,controls);sidebar.append(row);
+        });
+      }
+      return;
+    }
     sidebar.replaceChildren(el('p','','选择教程；上下移动会同步调整教程卡片和前后篇顺序。同类教程在思维地图中跟随排序。'));
     working.lessons.forEach((l,i)=>{
       const row=el('div','editor-lesson'+(l.id===selectedId?' is-selected':''));row.dataset.lessonId=l.id;
@@ -171,10 +192,42 @@
       row.append(preview,fields,controls);pane.append(row);
     });
   }
+  async function addPromptFiles(files) {
+    if(!files.length)return;
+    const found=findPrompt(selectedPromptId);if(!found)return;
+    const additions=[];let total=[...assets.values()].reduce((n,b)=>n+b.size,0);
+    try{
+      for(const file of files){const ext=file.name.split('.').pop().toLowerCase();if(!['png','jpg','jpeg','webp','gif','avif'].includes(ext))throw new Error('总览参考图请使用 PNG、JPG、WebP、GIF 或 AVIF。');if(!file.size)throw new Error('选择的图片是空文件。');if(file.size>90*1024*1024)throw new Error('单张参考图不能超过 90 MB。');total+=file.size;if(total>300*1024*1024)throw new Error('本次草稿素材超过 300 MB，请先导出发布包。');const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);additions.push({path:`media/prompt-upload-${id}.${ext}`,file,item:{src:`media/prompt-upload-${id}.${ext}`,alt:file.name,caption:file.name.replace(/\.[^.]+$/,'')}});}
+      found.entry.media=found.entry.media||[];for(const item of additions){assets.set(item.path,item.file);found.entry.media.push(item.item);}changed();renderPromptMedia();await persistDraft();
+    }catch(error){setStatus(error.message,true);}
+  }
+  function renderPromptMedia(){
+    const found=findPrompt(selectedPromptId);if(!found){pane.append(el('h3','','提示词总览'));return;}
+    const {section,entry}=found;
+    pane.append(el('h3','',entry.title),el('p','editor-help','这里编辑第二页的提示词与效果参考图。文字和图片都保存在本机草稿，导出发布包后再更新线上网站。'));
+    pane.append(field('专题标题',section,'title'),field('专题说明',section,'subtitle',{multiline:true,rows:2}),field('专题装饰小标题',section,'ribbon'),field('条目标题',entry,'title'),field('提示词来源标签',entry,'source'),field('简短说明',entry,'summary',{multiline:true,rows:3}));
+    if(entry.note!==undefined)pane.append(field('补充说明',entry,'note',{multiline:true,rows:3}));
+    pane.append(field('条目标题',entry,'title'),field('简短说明',entry,'summary',{multiline:true,rows:3}));
+    if(entry.prompt!==undefined)pane.append(field(entry.kind==='guide'?'参考规则全文':'完整提示词',entry,'prompt',{multiline:true,rows:10}));
+    (entry.steps||[]).forEach((step,index)=>pane.append(field('步骤 '+(index+1),entry.steps,index,{multiline:true})));
+    const upload=el('div','editor-upload'),input=el('input');input.type='file';input.multiple=true;input.accept='.png,.jpg,.jpeg,.webp,.gif,.avif';input.id='editorPromptFiles';
+    const label=el('label','','添加效果参考图');label.htmlFor=input.id;input.onchange=async()=>{input.disabled=true;await addPromptFiles([...input.files]);input.value='';input.disabled=false;};
+    upload.append(label,input,el('small','','Word 中的原始参考图已按专题放入。你可继续添加效果图；支持多选 PNG、JPG、WebP、GIF、AVIF。'));pane.append(upload);
+    const media=entry.media||[];if(!media.length)pane.append(el('div','editor-notice','当前条目还没有参考图。点击上方“添加效果参考图”。'));
+    media.forEach((item,index)=>{
+      const row=el('div','editor-media prompt-editor-media'),preview=el('img');preview.src=resolveMedia(item.src);preview.alt=item.alt||item.caption||entry.title;
+      const fields=el('div');fields.append(field('图片说明',item,'caption'),field('无障碍描述',item,'alt'));
+      fields.append(el('span','editor-media-name',String(index+1).padStart(2,'0')+' / '+item.src));
+      const controls=el('div','editor-media-controls');[-1,1].forEach(offset=>{const b=button(offset<0?'↑ 上移':'↓ 下移',()=>{const j=index+offset;[media[index],media[j]]=[media[j],media[index]];changed();renderPromptMedia();},'editor-small');b.disabled=index+offset<0||index+offset>=media.length;controls.append(b);});
+      controls.append(button('移除',()=>{if(!confirm('从此提示词草稿中移除此参考图？'))return;media.splice(index,1);changed();renderPromptMedia();},'editor-small'));
+      row.append(preview,fields,controls);pane.append(row);
+    });
+  }
   function renderSite() {
     const site=working.site;pane.append(el('h3','','首页与问答'),el('p','editor-help','直接修改网站文案。配色、树形动画、思维地图布局和宽版弹窗会保留。'));
     const identity=group('网站名称与简介',true);[['网页标题','title'],['网站简介','description'],['品牌名','brandName'],['品牌副标题','brandSubtitle']].forEach(([name,key])=>identity.append(field(name,site,key)));pane.append(identity);
     const hero=group('首页首屏');hero.append(field('主标题（可换行）',site,'heroTitle',{multiline:true}),field('标题强调文字',site,'heroEmphasis'),field('首页简介',site,'heroDescription',{multiline:true}),field('首页小字',site,'heroNote'));pane.append(hero);
+    const catalogGroup=group('提示词总览第二页');catalogGroup.append(field('页面标题',working.promptCatalog,'title'),field('页面介绍',working.promptCatalog,'subtitle',{multiline:true,rows:3}),el('small','editor-inline-note',`共 ${working.promptCatalog.sections.length} 个专题；可在左侧“总览提示词/参考图”页签调整专题和条目顺序。`));pane.append(catalogGroup);
     const sections=group('地图、教程库与学习路径');[['思维地图标题','mapTitle'],['思维地图说明','mapDescription'],['教程库标题','libraryTitle'],['教程库说明','libraryDescription'],['学习路径标题','learningTitle'],['学习路径说明','learningDescription'],['页脚文案','footerNote']].forEach(([name,key])=>sections.append(field(name,site,key,{multiline:key==='learningDescription'})));pane.append(sections);
     const faq=group('常见问题');faq.append(field('常见问题标题',site,'faqTitle'),field('常见问题介绍',site,'faqIntro',{multiline:true}));
     (site.faq||[]).forEach((item,index)=>{const card=group(`问题 ${index+1} · ${item.question}`);card.append(field('问题',item,'question'),field('回答',item,'answer',{multiline:true}));const controls=el('div','editor-toolbar');[-1,1].forEach(offset=>{const b=button(offset<0?'↑ 上移':'↓ 下移',()=>{const j=index+offset;[site.faq[index],site.faq[j]]=[site.faq[j],site.faq[index]];changed();render();},'editor-small');b.disabled=index+offset<0||index+offset>=site.faq.length;controls.append(b);});controls.append(button('移除此问题',()=>{if(confirm('从草稿中移除此问答？')){site.faq.splice(index,1);changed();render();}},'editor-small'));card.append(controls);faq.append(card);});
@@ -184,18 +237,18 @@
   function renderPublish() {
     pane.append(el('h3','','把修改带到线上'),el('p','editor-help','GitHub Pages 托管完整静态网站。部署后，电脑关机仍可通过公开网址访问。'));
     pane.append(el('div','editor-notice','当前修改是本机草稿。保存草稿便于下次继续；“导出发布包”会把最新文字、排序和全部引用的图片视频打包。将发布包内容提交到 GitHub 后，访客才会看到更新。'));
-    const steps=el('ol','editor-publish-steps');['导出发布包并解压。','将解压后的文件提交到 GitHub 仓库根目录。','仓库 Settings → Pages → Source 选择 GitHub Actions。','等待 “Deploy SS-Ai to GitHub Pages” 成功，打开 Pages 提供的网址。'].forEach(text=>steps.append(el('li','',text)));pane.append(steps);
+    const steps=el('ol','editor-publish-steps');['导出发布包并解压。','将解压后的文件提交到 GitHub 仓库根目录。','确认仓库 Settings → Pages → Source 使用 Deploy from a branch，并发布 main / (root)。','等待 GitHub Pages 更新，重新打开公开网址检查内容。'].forEach(text=>steps.append(el('li','',text)));pane.append(steps);
     pane.append(el('p','editor-inline-note','每位访客只能修改自己的本机草稿；更新线上网站需要 GitHub 仓库写入权限。'));
-    const card=el('div','editor-publish-card');card.append(el('h4','','首次部署与以后更新'),el('p','','发布包包含自动部署工作流和中文 README。现有视频约 26 MB，首次上传建议用 Git 或 GitHub Desktop；网页上传单文件限额较低。以后从线上网址打开“内容管理”即可继续编辑，再导出并提交更新。'),button('导出完整发布包',exportSite,'editor-btn primary'));pane.append(card);
+    const card=el('div','editor-publish-card');card.append(el('h4','','首次部署与以后更新'),el('p','','发布包包含中文 README。现有视频约 26 MB，首次上传建议用 Git 或 GitHub Desktop；网页上传单文件限额较低。以后从线上网址打开“内容管理”即可继续编辑，再导出并提交更新。'),button('导出完整发布包',exportSite,'editor-btn primary'));pane.append(card);
     const reset=el('div','editor-publish-card');reset.append(el('h4','','从当前发布版本重新开始'),el('p','','放弃此浏览器的草稿，重新载入当前网址的发布内容。请先导出需要保留的修改。'),button('载入当前发布版本',async()=>{if(!confirm('放弃此浏览器的草稿及未发布素材，载入当前发布版本？'))return;working=clone(published);assets=new Map();releaseUrls();selectedId=working.lessons[0].id;changed();render();try{await persistDraft();}catch{};}));pane.append(reset);
   }
   function render() {
     pane.querySelectorAll('video').forEach(v=>v.pause());pane.replaceChildren();renderSidebar();
     dialog.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===activeTab));b.tabIndex=b.dataset.tab===activeTab?0:-1;});
-    ({lesson:renderLesson,media:renderMedia,site:renderSite,publish:renderPublish})[activeTab]();pane.scrollTop=0;
+    ({lesson:renderLesson,media:renderMedia,'prompt-media':renderPromptMedia,site:renderSite,publish:renderPublish})[activeTab]();pane.scrollTop=0;
   }
   async function openEditor(id) {
-    if(!loaded){loaded=true;try{const stored=await readDraft();if(stored?.schemaVersion===1&&stored.content?.lessons?.length===6){working=stored.content;assets=new Map(stored.assets||[]);draftSavedAt=stored.savedAt;setStatus('已恢复本机草稿 · '+timeLabel(stored.savedAt)+' · 尚未发布');}else setStatus('当前发布版本 · 修改会自动保存为本机草稿');}catch(error){setStatus('浏览器草稿存储不可用；修改后请导出发布包。'+error.message,true);}}
+    if(!loaded){loaded=true;try{const stored=await readDraft();if(stored?.schemaVersion===1&&stored.content?.lessons?.length===6){working=stored.content;if(!working.promptCatalog?.sections?.length)working.promptCatalog=clone(published.promptCatalog);assets=new Map(stored.assets||[]);draftSavedAt=stored.savedAt;setStatus('已恢复本机草稿 · '+timeLabel(stored.savedAt)+' · 尚未发布');}else setStatus('当前发布版本 · 修改会自动保存为本机草稿');}catch(error){setStatus('浏览器草稿存储不可用；修改后请导出发布包。'+error.message,true);}}
     if(id&&working.lessons.some(l=>l.id===id))selectedId=id;
     const lessonDialog=document.querySelector('#lessonDialog');returnLessonId=lessonDialog.open?app.currentLessonId:null;
     if(lessonDialog.open)lessonDialog.close();
@@ -210,7 +263,7 @@
   dialog.querySelector('[data-action="save"]').onclick=()=>persistDraft(true).catch(()=>{});
   function validate() { for(const l of working.lessons){if(!l.title.trim())throw new Error('请为每篇教程填写标题。');if(!l.steps.length)throw new Error(`“${l.title}”至少保留一个操作步骤。`);} }
   dialog.querySelector('[data-action="preview"]').onclick=async()=>{
-    try{validate();try{await persistDraft(true);}catch{}app.setMediaResolver?.(resolveMedia);app.applyContent(clone(working));returnLessonId=null;const tab=activeTab;dialog.close();if(tab==='lesson'||tab==='media')app.openLesson(working.lessons.findIndex(l=>l.id===selectedId));else document.querySelector('#top').scrollIntoView({behavior:'smooth'});}catch(error){setStatus(error.message,true);}
+    try{validate();try{await persistDraft(true);}catch{}app.setMediaResolver?.(resolveMedia);app.applyContent(clone(working));returnLessonId=null;const tab=activeTab;dialog.close();if(tab==='lesson'||tab==='media')app.openLesson(working.lessons.findIndex(l=>l.id===selectedId));else if(tab!=='prompt-media')document.querySelector('#top').scrollIntoView({behavior:'smooth'});}catch(error){setStatus(error.message,true);}
   };
   async function exportSite() {
     if(busy)return;try{validate();busy=true;dialog.querySelector('.editor-body').inert=true;dialog.querySelectorAll('[data-action],[data-tab]').forEach(b=>b.disabled=true);setStatus('正在打包全部文字、图片和视频，请稍候…');try{await persistDraft();}catch{}setStatus('正在生成完整发布包…');await window.SitePublisher.exportZip(clone(working),assets);setStatus('发布包已导出 · 提交到 GitHub 后线上内容才会更新');}catch(error){setStatus('导出失败：'+error.message,true);}finally{busy=false;dialog.querySelector('.editor-body').inert=false;dialog.querySelectorAll('[data-action],[data-tab]').forEach(b=>b.disabled=false);}
@@ -218,6 +271,7 @@
   dialog.querySelector('[data-action="export"]').onclick=exportSite;
   document.addEventListener('click',e=>{if(e.target.closest('#manageContent, .manage-content'))openEditor().catch(error=>setStatus(error.message,true));});
   window.addEventListener('ssai:edit',e=>{activeTab='lesson';openEditor(e.detail?.id).catch(error=>setStatus(error.message,true));});
+  window.addEventListener('ssai:edit-prompts',e=>{activeTab='prompt-media';selectedPromptId=e.detail?.id||selectedPromptId;openEditor().catch(error=>setStatus(error.message,true));});
   window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue='';}});
   window.ContentStudio={open:openEditor, getDraft:()=>clone(working), getAssets:()=>new Map(assets)};
 })();

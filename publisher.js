@@ -3,7 +3,7 @@
   'use strict';
 
   const FIXED_FILES = [
-    'index.html', 'app.js', 'editor.js', 'editor.css', 'publisher.js',
+    'index.html', 'app.js', 'editor.js', 'editor.css', 'prompts.css', 'publisher.js',
     'README.md'
   ];
   const UTF8 = new TextEncoder();
