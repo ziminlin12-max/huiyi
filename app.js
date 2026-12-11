@@ -792,12 +792,6 @@
     updateCards();
   }));
   input.addEventListener('input', updateCards);
-  cards.addEventListener('wheel', event => {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      event.preventDefault();
-      cards.scrollBy({ left: event.deltaY, behavior: 'auto' });
-    }
-  }, { passive: false });
   document.querySelector('#lessonDialog>.close').addEventListener('click', () => lessonDialog.close());
   lessonDialog.addEventListener('click', event => { if (event.target === lessonDialog) lessonDialog.close(); });
   lessonDialog.addEventListener('close', () => {
